@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星屑の開拓工房 — AETHER ISLE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="brand">
+          <span class="brand-icon">🌟</span>
+          <div>
+            <h1 class="brand-title">星屑の開拓工房</h1>
+            <div class="brand-sub">AETHER ISLE</div>
+          </div>
+        </div>
+        <button id="btn-seed" class="pill pill-seed" title="クリックでシードをコピー">
+          <span id="hud-seed">STAR-0000</span>
+        </button>
+        <div id="hud-trait" class="pill pill-trait" title="">
+          <span id="hud-trait-icon">🌳</span>
+          <span id="hud-trait-name">豊穣の密林</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="res-bar">
+          <div class="res-chip" title="木材">
+            <span class="res-icon">🪵</span>
+            <span class="res-val" id="res-wood">0</span>
+            <span class="res-delta" id="delta-wood">+0</span>
+          </div>
+          <div class="res-chip" title="鉱石">
+            <span class="res-icon">⛏️</span>
+            <span class="res-val" id="res-ore">0</span>
+            <span class="res-delta" id="delta-ore">+0</span>
+          </div>
+          <div class="res-chip" title="金貨">
+            <span class="res-icon">🪙</span>
+            <span class="res-val" id="res-gold">0</span>
+            <span class="res-delta" id="delta-gold">+0</span>
+          </div>
+          <div class="res-chip res-aether" title="星屑エーテル（目標 2,000⭐）">
+            <span class="res-icon">⭐</span>
+            <span class="res-val" id="res-aether">0</span>
+            <span class="res-delta" id="delta-aether">+0</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap" title="天球儀の完成度（100 / 400 / 1,000⭐ でレリック獲得、2,000⭐ でクリア）">
+          <div class="progress-track">
+            <div class="progress-fill" id="aether-progress-fill" style="width: 0%"></div>
+            <div class="milestone-mark" style="left: 5%" data-val="100"></div>
+            <div class="milestone-mark" style="left: 20%" data-val="400"></div>
+            <div class="milestone-mark" style="left: 50%" data-val="1000"></div>
+          </div>
+          <div class="progress-label">
+            <span id="hud-goal-text">0 / 2,000 ⭐</span>
+            <span id="hud-eta-text" class="muted"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="turn-ap-box">
+          <div class="turn-badge">
+            <span class="turn-label">TURN</span>
+            <span class="turn-val" id="hud-turn">1</span>
+          </div>
+          <div class="ap-badge" title="残り行動力 (AP)">
+            <span class="ap-pips" id="hud-ap-pips">⚡⚡</span>
+            <span class="ap-num" id="hud-ap-num">2/2</span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-undo" class="icon-btn" title="1手戻す (Z)">↩️</button>
+          <button id="btn-fast" class="icon-btn" title="演出スピード切替">⏩</button>
+          <button id="btn-mute" class="icon-btn" title="効果音 ON/OFF">🔊</button>
+          <button id="btn-codex" class="icon-btn" title="設計図・レリック図鑑 (C)">📖</button>
+          <button id="btn-guide" class="icon-btn" title="遊び方・ショートカット">❓</button>
+          <button id="btn-newgame" class="btn-outline">新規</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar: Leader, Relics, Actions, Log -->
+      <aside class="panel left-panel">
+        <section class="card-block">
+          <div class="block-header">
+            <div class="block-title">指導者 &amp; レリック</div>
+            <button id="btn-relics-list" class="btn-mini hidden" type="button" title="所持レリックの効果一覧を見る">一覧</button>
+          </div>
+          <div id="leader-card" class="leader-mini"></div>
+          <div id="active-buffs" class="buff-list"></div>
+          <div id="relics-grid" class="relics-grid"></div>
+        </section>
+
+        <section class="card-block">
+          <div class="block-title">特別アクション</div>
+          <div class="quick-actions">
+            <button id="btn-harvest" class="action-btn">
+              <span class="act-main">🧺 緊急採集</span>
+              <span class="act-sub">1⚡ → <span id="harvest-gain-val">+6🪵 +5⛏️ +8🪙</span></span>
+            </button>
+            <button id="btn-transmute-mat" class="action-btn">
+              <span class="act-main">⚗️ 資材錬成</span>
+              <span class="act-sub">0⚡ 15🪵15⛏️ → <span id="transmute-mat-val">+18⭐</span></span>
+            </button>
+            <button id="btn-transmute-gold" class="action-btn">
+              <span class="act-main">💫 金貨錬成</span>
+              <span class="act-sub">0⚡ 30🪙 → <span id="transmute-gold-val">+16⭐</span></span>
+            </button>
+          </div>
+          <div class="transmute-counter muted" id="transmute-left-text">錬成残り: 1回/ターン</div>
+        </section>
+
+        <section class="card-block log-block">
+          <div class="block-title">開拓ログ</div>
+          <div id="game-log" class="game-log"></div>
+        </section>
+      </aside>
+
+      <!-- Center: 6x6 Island Grid & End Turn -->
+      <section class="center-stage">
+        <div id="hover-banner" class="hover-banner hidden"></div>
+        <div id="island-grid" class="island-grid" role="grid" aria-label="島の開拓マップ"></div>
+
+        <div class="board-footer">
+          <div id="selection-hint" class="selection-hint">
+            右の市場から設計図を選ぶか、島のマスをクリックして詳細を確認してください
+          </div>
+          <button id="btn-end-turn" class="btn-primary end-turn-btn">
+            <span class="et-title">次のターンへ <kbd>Space</kbd></span>
+            <span class="et-preview" id="end-turn-preview">+0⭐ / ターン</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Inspector & Market -->
+      <aside class="panel right-panel">
+        <section class="card-block inspector-block">
+          <div class="block-title">マス詳細・計算内訳</div>
+          <div id="tile-inspector" class="tile-inspector"></div>
+        </section>
+
+        <section class="card-block market-block">
+          <div class="market-header">
+            <div class="block-title">設計図市場</div>
+            <button id="btn-reroll" class="btn-reroll" title="市場を更新 (R)">
+              🎲 リロール (<span id="reroll-cost-label">無料</span>)
+            </button>
+          </div>
+          <div id="market-list" class="market-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Custom Relic Tooltip -->
+  <div id="relic-tooltip" class="relic-tooltip hidden" role="tooltip"></div>
+
+  <!-- Floating Return Bar when peeking board during a choice modal -->
+  <div id="peek-bar" class="peek-bar hidden"></div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-container" class="modal-container"></div>
+  </div>
+
+  <script defer src="js/rng.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/ui.js"></script>
+</body>
+</html>
